@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 640" width="1400" height="640" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#37474f"/>
+    </marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c62828"/>
+    </marker>
+    <style>
+      .s rect{fill:#e3f2fd;stroke:#1565c0;stroke-width:2;rx:10}
+      .w rect{fill:#fff8e1;stroke:#f9a825;stroke-width:2;rx:10}
+      .f rect{fill:#ffebee;stroke:#c62828;stroke-width:2;rx:10}
+      .i rect{fill:#e8f5e9;stroke:#2e7d32;stroke-width:2;rx:10}
+      .n{font-size:15px;font-weight:700;fill:#102027;text-anchor:middle}
+      .d{font-size:11.5px;fill:#455a64;text-anchor:middle}
+      .t{font-size:11.5px;fill:#263238}
+      .tr{font-size:11.5px;fill:#c62828}
+      line,path{stroke:#37474f;stroke-width:1.8;fill:none}
+      .red{stroke:#c62828;stroke-dasharray:6 4}
+    </style>
+  </defs>
+  <text x="700" y="34" text-anchor="middle" font-size="22" font-weight="700" fill="#102027">PACPS PLC_PRG – sequential state machine (Ladder step bits X_*)</text>
+
+  <!-- row 1 -->
+  <g class="i"><rect x="30" y="80" width="150" height="70"/><text class="n" x="105" y="110">IDLE (0)</text><text class="d" x="105" y="130">yellow + start light</text></g>
+  <g class="s"><rect x="230" y="80" width="150" height="70"/><text class="n" x="305" y="110">RELEASE (1)</text><text class="d" x="305" y="130">Part, then Emit 1 s</text></g>
+  <g class="s"><rect x="430" y="80" width="150" height="70"/><text class="n" x="505" y="110">TO_S1 (2)</text><text class="d" x="505" y="130">C1 to S1 Entry</text></g>
+  <g class="w"><rect x="630" y="80" width="150" height="70"/><text class="n" x="705" y="110">WEIGH (3)</text><text class="d" x="705" y="130">C1+scale until load</text></g>
+  <g class="w"><rect x="830" y="80" width="150" height="70"/><text class="n" x="905" y="110">CENTER (11)</text><text class="d" x="905" y="130">run on tCenter 1.5 s</text></g>
+  <g class="w"><rect x="1030" y="80" width="150" height="70"/><text class="n" x="1105" y="110">SETTLE (12)</text><text class="d" x="1105" y="130">all belts stop 0.5 s</text></g>
+  <g class="w"><rect x="1220" y="80" width="155" height="70"/><text class="n" x="1297" y="110">SAMPLE (13)</text><text class="d" x="1297" y="130">5 samples, ≤0.05 V</text></g>
+
+  <line x1="180" y1="115" x2="228" y2="115" marker-end="url(#a)"/>
+  <line x1="380" y1="115" x2="428" y2="115" marker-end="url(#a)"/>
+  <line x1="580" y1="115" x2="628" y2="115" marker-end="url(#a)"/>
+  <line x1="780" y1="115" x2="828" y2="115" marker-end="url(#a)"/>
+  <line x1="980" y1="115" x2="1028" y2="115" marker-end="url(#a)"/>
+  <line x1="1180" y1="115" x2="1218" y2="115" marker-end="url(#a)"/>
+  <text class="t" x="186" y="105">Start</text>
+  <text class="t" x="390" y="105">2 s</text>
+  <text class="t" x="592" y="105">S1</text>
+  <text class="t" x="786" y="105">load</text>
+  <text class="t" x="992" y="105">1.5 s</text>
+  <text class="t" x="1186" y="105">0.5 s</text>
+  <path d="M1355,150 C1370,175 1370,175 1355,190" marker-end="url(#a)"/>
+  <text class="t" x="1310" y="200">unstable: new set</text>
+
+  <!-- row 2 -->
+  <g class="s"><rect x="1050" y="250" width="160" height="70"/><text class="n" x="1130" y="280">TO_SORTER (4)</text><text class="d" x="1130" y="300">scale+C2 to S3, classify</text></g>
+  <g class="i"><rect x="800" y="210" width="170" height="70"/><text class="n" x="885" y="240">ACCEPT (5)</text><text class="d" x="885" y="260">straight, C4, count at S5</text></g>
+  <g class="f"><rect x="800" y="300" width="170" height="70"/><text class="n" x="885" y="330">REJECT (6)</text><text class="d" x="885" y="350">(+)&amp;Right, C3, count at S4</text></g>
+  <g class="s"><rect x="520" y="255" width="190" height="70"/><text class="n" x="615" y="285">RESET_SORTER (7)</text><text class="d" x="615" y="305">sorter off, run-on 3 s, exits clear</text></g>
+
+  <path d="M1297,150 L1297,285 L1212,285" marker-end="url(#a)"/>
+  <text class="t" x="1225" y="230">valid measurement</text>
+  <path d="M1050,270 L972,245" marker-end="url(#a)"/>
+  <text class="t" x="985" y="232">medium</text>
+  <path d="M1050,300 L972,330" marker-end="url(#a)"/>
+  <text class="t" x="975" y="365">small / large / unknown</text>
+  <path d="M800,245 L712,280" marker-end="url(#a)"/>
+  <path d="M800,335 L712,305" marker-end="url(#a)"/>
+  <text class="t" x="735" y="248">S5 ↑</text>
+  <text class="t" x="735" y="345">S4 ↑</text>
+  <path d="M520,275 C420,275 330,220 305,152" marker-end="url(#a)"/>
+  <text class="t" x="360" y="235">next product</text>
+  <path d="M540,325 C300,360 120,300 105,152" marker-end="url(#a)"/>
+  <text class="t" x="170" y="300">Stop requested</text>
+
+  <!-- row 3 abnormal -->
+  <g class="f"><rect x="230" y="470" width="190" height="80"/><text class="n" x="325" y="502">FAULT (8)</text><text class="d" x="325" y="522">all motion OFF, red + siren,</text><text class="d" x="325" y="538">fault code 1–11 latched</text></g>
+  <g class="f"><rect x="560" y="470" width="190" height="80"/><text class="n" x="655" y="502">ESTOP (9)</text><text class="d" x="655" y="522">absolute priority,</text><text class="d" x="655" y="538">all motion OFF</text></g>
+  <g class="i"><rect x="900" y="470" width="190" height="80"/><text class="n" x="995" y="502">PURGE (10)</text><text class="d" x="995" y="522">all belts 20 s, sorter straight,</text><text class="d" x="995" y="538">no emission</text></g>
+
+  <path class="red" d="M325,420 L325,468" marker-end="url(#r)"/>
+  <text class="tr" x="335" y="440">any watchdog / plausibility fault</text>
+  <path class="red" d="M655,420 L655,468" marker-end="url(#r)"/>
+  <text class="tr" x="665" y="440">E-stop from any state</text>
+  <line x1="30" y1="410" x2="1375" y2="410" stroke="#c62828" stroke-dasharray="3 5" stroke-width="1"/>
+  <text class="tr" x="40" y="400">exception layer: applied after normal transitions in every scan (faults, then E-stop)</text>
+
+  <path d="M420,530 C600,600 820,600 898,530" marker-end="url(#a)"/>
+  <text class="t" x="620" y="582">Reset</text>
+  <path d="M750,510 L898,510" marker-end="url(#a)"/>
+  <text class="t" x="760" y="500">released + Reset</text>
+  <path d="M995,552 L995,628 L14,628 L14,130 L28,130" marker-end="url(#a)" stroke-dasharray="4 3"/>
+  <text class="t" x="1005" y="590">20 s → IDLE</text>
+</svg>

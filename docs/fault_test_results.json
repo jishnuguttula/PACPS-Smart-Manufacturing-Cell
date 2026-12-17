@@ -1,0 +1,111 @@
+{
+  "stop_finishes_product": {
+    "time": "2026-11-30 15:08:54",
+    "pass": true,
+    "doc": "Stop during a cycle finishes the current product, counts it once, then IDLE.",
+    "log": [
+      "state=IDLE total 0 -> 1"
+    ]
+  },
+  "estop": {
+    "time": "2026-11-30 15:09:13",
+    "pass": true,
+    "doc": "E-stop pressed mid-cycle -> ESTOP, all motion off; Reset refused while pressed; release+Reset.",
+    "log": [
+      "E-stop: state=ESTOP motion=[]",
+      "Reset while pressed -> ESTOP",
+      "Reset -> PURGE",
+      "PURGE -> IDLE, line clear=True"
+    ]
+  },
+  "line_not_clear": {
+    "time": "2026-11-30 15:09:43",
+    "pass": true,
+    "doc": "S1 blocked before release -> fault 1, nothing emitted.",
+    "log": [
+      "state=FAULT fault=1 motion=[]",
+      "Reset -> PURGE",
+      "PURGE -> IDLE, line clear=True"
+    ]
+  },
+  "missing_product": {
+    "time": "2026-11-30 15:10:05",
+    "pass": true,
+    "doc": "Emitter fails (Emit stuck OFF) -> no product at S1 -> fault 2.",
+    "log": [
+      "state=FAULT fault=2 motion=[]",
+      "Reset -> PURGE",
+      "PURGE -> IDLE, line clear=True"
+    ]
+  },
+  "jam_infeed": {
+    "time": "2026-11-30 15:16:38",
+    "pass": true,
+    "doc": "Scale belt fails before the product arrives. C1 pushes the box only partly onto the\nplatform; without motor feedback the PLC sees either a load that never leaves the scale\n(fault 3) or an unstable / partial reading (fault 11). Either is a correct detection.",
+    "log": [
+      "state=FAULT fault=3 motion=[]",
+      "Reset -> PURGE",
+      "PURGE -> IDLE, line clear=True"
+    ]
+  },
+  "jam_c2": {
+    "time": "2026-11-30 15:17:12",
+    "pass": true,
+    "doc": "C2 motor fails while the product is on C2 (platform already unloaded) -> fault 4.",
+    "log": [
+      "state=FAULT fault=4 motion=[]",
+      "Reset -> PURGE",
+      "PURGE -> IDLE, line clear=True"
+    ]
+  },
+  "unstable_weight": {
+    "time": "2026-11-30 15:11:38",
+    "pass": true,
+    "doc": "Scale belt forced ON while the PLC is sampling (platform disturbed) -> fault 11.",
+    "log": [
+      "state=FAULT fault=11 motion(PLC commands)=[]",
+      "Reset -> PURGE",
+      "PURGE -> IDLE, line clear=True"
+    ]
+  },
+  "unexpected_s5": {
+    "time": "2026-11-30 15:12:08",
+    "pass": true,
+    "doc": "S5 activates while the cell is idle -> fault 10.",
+    "log": [
+      "state=FAULT fault=10 motion=[]",
+      "Reset -> PURGE",
+      "PURGE -> IDLE, line clear=True"
+    ]
+  },
+  "unexpected_s4": {
+    "time": "2026-11-30 15:12:28",
+    "pass": true,
+    "doc": "S4 activates while a product is being weighed -> fault 9.",
+    "log": [
+      "state=FAULT fault=9 motion=[]",
+      "Reset -> PURGE",
+      "PURGE -> IDLE, line clear=True"
+    ]
+  },
+  "accept_blocked": {
+    "time": "2026-11-30 15:12:56",
+    "pass": true,
+    "doc": "C4 fails on an accepted (medium) product -> fault 5.",
+    "log": [
+      "state=FAULT fault=5 motion=[]",
+      "Reset -> PURGE",
+      "PURGE -> IDLE, line clear=True"
+    ]
+  },
+  "reject_blocked": {
+    "time": "2026-11-30 15:14:16",
+    "pass": true,
+    "doc": "C3 fails on a rejected product -> fault 6.",
+    "log": [
+      "state=FAULT fault=6 motion=[]",
+      "Reset -> PURGE",
+      "PURGE -> IDLE, line clear=True"
+    ]
+  }
+}

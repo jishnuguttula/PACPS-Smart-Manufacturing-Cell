@@ -1,0 +1,29 @@
+{
+	"deviceName": "CODESYS_Control_Win_V3_x64",
+	"identification": {
+		"type": 4096,
+		"id": "0000 0004",
+		"version": "3.5.22.30"
+	},
+	"children": [
+		{
+			"deviceName": "Ethernet",
+			"identification": {
+				"type": 110,
+				"id": "0000 0002",
+				"version": "4.2.0.0"
+			},
+			"children": [
+				{
+					"deviceName": "ModbusTCP_Server_Device",
+					"identification": {
+						"type": 115,
+						"id": "0000 0002",
+						"version": "4.6.0.0"
+					},
+					"children": []
+				}
+			]
+		}
+	]
+}

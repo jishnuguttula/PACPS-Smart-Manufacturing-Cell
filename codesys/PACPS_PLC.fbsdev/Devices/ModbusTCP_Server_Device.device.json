@@ -1,0 +1,57 @@
+{
+	"deviceDescription": {
+		"identification": {
+			"type": 115,
+			"id": "0000 0002",
+			"version": "4.6.0.0"
+		}
+	},
+	"extensions": {
+		"modbus.tcp.serverdevice": {
+			"configuration": {
+				"port": 502,
+				"bindToAdapter": false,
+				"enableWatchdog": false,
+				"watchdogTimeout": 0,
+				"closeTcpSocket": true,
+				"holdingRegisters": 8,
+				"writeableHoldingRegisters": true,
+				"inputRegisters": 16,
+				"enableDiscreteBitAreas": true,
+				"coils": 16,
+				"discreteInputs": 32,
+				"addressCoils": 0,
+				"addressDiscreteInputs": 0,
+				"addressHoldingRegisters": 0,
+				"addressInputRegisters": 0,
+				"overlayRegisterDataAreas": false,
+				"serialGatewayActive": false,
+				"comPort": 1,
+				"baudRate": 9600
+			},
+			"ioMapping": {
+				"inputMappings": [],
+				"outputMappings": [
+					{
+						"name": "Input Registers",
+						"mappingTarget": "GVL_IO.awMbInReg"
+					},
+					{
+						"name": "Discrete Inputs",
+						"mappingTarget": "GVL_IO.abyMbDI"
+					}
+				],
+				"bidirectionalMappings": [
+					{
+						"name": "Holding Registers",
+						"mappingTarget": "GVL_IO.awMbHoldReg"
+					},
+					{
+						"name": "Coils",
+						"mappingTarget": "GVL_IO.abyMbCoils"
+					}
+				]
+			}
+		}
+	}
+}

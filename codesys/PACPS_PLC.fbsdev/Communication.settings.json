@@ -1,0 +1,22 @@
+{
+	"device": {
+		"nodeName": "JISHNU-OMEN"
+	},
+	"gateway": {
+		"name": "Local Gateway",
+		"hostName": "localhost",
+		"port": 1217,
+		"type": "CODESYS.GwV3"
+	},
+	"scanInformation": {
+		"nodeName": "JISHNU-OMEN",
+		"lastKnownAddress": "0008",
+		"targetId": "0000 0004",
+		"targetType": "Programmable",
+		"targetVersion": "3.5.22.40",
+		"targetVendor": "CODESYS",
+		"serialNumber": "20B46D61-2C11CDB3-9E61ADB8-06294C4F",
+		"targetName": "CODESYS Control Win V3 x64",
+		"encryptedCommunication": "Supported"
+	}
+}

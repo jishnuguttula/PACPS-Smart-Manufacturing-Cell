@@ -1,0 +1,44 @@
+{attribute 'qualified_only'}
+NAMESPACE GVL_IO
+VAR_GLOBAL
+    (* Raw Modbus areas of ModbusTCP_Server_Device (mapped in its I/O Mapping).
+       Factory I/O = Modbus TCP/IP Client, 127.0.0.1:502, slave ID 1. *)
+    abyMbCoils : ARRAY[0..1] OF BYTE;    (* coils 0..7: sensors (Factory I/O); 8..10: HMI Start/Stop/Reset *)
+    awMbHoldReg : ARRAY[0..7] OF WORD;   (* holding registers 0..7: analog sensors *)
+    abyMbDI : ARRAY[0..3] OF BYTE;       (* discrete inputs 0..31: actuators, read by Factory I/O *)
+    awMbInReg : ARRAY[0..15] OF WORD;    (* input registers 0..4: Factory I/O; 5..15: HMI data *)
+
+    (* Logical inputs: TRUE = pressed / detecting (NC buttons already inverted) *)
+    xStart : BOOL;    (* coil 0: Start *)
+    xStop : BOOL;    (* coil 1: Stop (NC) *)
+    xReset : BOOL;    (* coil 2: Reset *)
+    xEStop : BOOL;    (* coil 3: Emergency Stop (NC) *)
+    xS1Entry : BOOL;    (* coil 4: S1 Entry *)
+    xS3AtSorter : BOOL;    (* coil 5: S3 At Sorter *)
+    xS4RejectExit : BOOL;    (* coil 6: S4 Reject Exit *)
+    xS5AcceptExit : BOOL;    (* coil 7: S5 Accept Exit *)
+    wScaleWeight : WORD;    (* holding register 0: Scale Weight *)
+
+    (* Logical outputs *)
+    xC1Infeed : BOOL;    (* discrete input 0: C1 Infeed *)
+    xScaleConveyor : BOOL;    (* discrete input 1: Scale Conveyor *)
+    xC2Sort : BOOL;    (* discrete input 2: C2 Sort *)
+    xC3Reject : BOOL;    (* discrete input 3: C3 Reject *)
+    xC4Accept : BOOL;    (* discrete input 4: C4 Accept *)
+    xSorterPlus : BOOL;    (* discrete input 5: Pop Up Wheel Sorter 0 (+) *)
+    xSorterLeft : BOOL;    (* discrete input 6: Pop Up Wheel Sorter 0 (Left) *)
+    xSorterRight : BOOL;    (* discrete input 7: Pop Up Wheel Sorter 0 (Right) *)
+    xEmitterEmit : BOOL;    (* discrete input 8: Emitter Emit *)
+    xStackGreen : BOOL;    (* discrete input 9: Stack Green *)
+    xStackYellow : BOOL;    (* discrete input 10: Stack Yellow *)
+    xStackRed : BOOL;    (* discrete input 11: Stack Red *)
+    xStartLight : BOOL;    (* discrete input 12: Start Light *)
+    xResetLight : BOOL;    (* discrete input 13: Reset Light *)
+    xSiren : BOOL;    (* discrete input 14: Siren *)
+    wEmitterPart : WORD;    (* input register 0: Emitter Part *)
+    wEmitterBase : WORD;    (* input register 1: Emitter Base *)
+    wDisplayAccepted : WORD;    (* input register 2: Display Accepted *)
+    wDisplayRejected : WORD;    (* input register 3: Display Rejected *)
+    wDisplaySize : WORD;    (* input register 4: Display Size *)
+END_VAR
+END_NAMESPACE

@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PACPS Smart Manufacturing Cell – Operator HMI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --bg: #14181d; --panel: #1d232a; --edge: #2c343d; --text: #e6e9ec; --muted: #8b96a2;
+    --ok: #2fbf71; --warn: #f2b632; --bad: #e5484d; --info: #3b9eff; --off: #3a434d;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 14px/1.4 "Segoe UI", system-ui, sans-serif; }
+  header { display: flex; align-items: center; gap: 16px; padding: 12px 20px;
+           border-bottom: 1px solid var(--edge); background: #10141a; }
+  header h1 { font-size: 17px; font-weight: 600; margin: 0; flex: 1; letter-spacing: .2px; }
+  header h1 small { color: var(--muted); font-weight: 400; margin-left: 8px; }
+  .badge { padding: 5px 12px; border-radius: 4px; font-weight: 700; letter-spacing: .5px; font-size: 13px; }
+  .conn { font-size: 12px; color: var(--muted); }
+  .conn b { color: var(--ok); } .conn.down b { color: var(--bad); }
+  main { display: grid; grid-template-columns: 1fr 340px; gap: 16px; padding: 16px 20px; }
+  .panel { background: var(--panel); border: 1px solid var(--edge); border-radius: 6px; padding: 14px 16px; }
+  .panel h2 { margin: 0 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: 1px;
+              color: var(--muted); font-weight: 600; }
+  .stack { display: flex; flex-direction: column; gap: 16px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .kpi { background: var(--panel); border: 1px solid var(--edge); border-radius: 6px; padding: 12px 14px; }
+  .kpi .v { font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .kpi .l { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .8px; }
+  .kpi.acc .v { color: var(--ok); } .kpi.rej .v { color: var(--bad); }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; }
+  dt { color: var(--muted); } dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .btns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  button { border: 0; border-radius: 6px; padding: 16px 0; font-size: 15px; font-weight: 700;
+           letter-spacing: .6px; color: #fff; cursor: pointer; }
+  button:active { transform: translateY(1px); }
+  button:disabled { opacity: .45; cursor: default; }
+  .b-start { background: #1f8f55; } .b-stop { background: #b3393d; } .b-reset { background: #2f6fd0; }
+  .fault { border-left: 4px solid var(--off); padding: 10px 12px; background: #171c22; border-radius: 4px; }
+  .fault.on { border-color: var(--bad); background: #2a1719; }
+  .fault .code { font-size: 12px; color: var(--muted); }
+  .fault .txt { font-size: 15px; font-weight: 600; margin-top: 2px; }
+  .alarms { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .chip { padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600;
+          background: var(--off); color: #c9d1d9; }
+  .chip.on-bad { background: var(--bad); color: #fff; } .chip.on-ok { background: var(--ok); color: #08140d; }
+  .chip.on-warn { background: var(--warn); color: #201600; }
+  .tower { display: flex; flex-direction: column; gap: 4px; width: 26px; }
+  .lamp { height: 18px; border-radius: 3px; background: var(--off); }
+  .lamp.r.on { background: var(--bad); box-shadow: 0 0 10px var(--bad); }
+  .lamp.y.on { background: var(--warn); box-shadow: 0 0 10px var(--warn); }
+  .lamp.g.on { background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+  svg text { fill: var(--text); font-size: 12px; font-family: inherit; }
+  svg .lbl { fill: var(--muted); font-size: 11px; }
+  .belt { fill: var(--off); transition: fill .2s; } .belt.on { fill: var(--info); }
+  .sens { fill: #222a32; stroke: var(--muted); stroke-width: 1.5; } .sens.on { fill: var(--warn); stroke: var(--warn); }
+  .note { color: var(--muted); font-size: 12px; margin-top: 8px; }
+  .row { display: flex; gap: 16px; align-items: flex-start; }
+</style>
+</head>
+<body>
+<header>
+  <h1>PACPS Smart Manufacturing Cell<small>Automated Quality Inspection &amp; Fault Detection</small></h1>
+  <span class="conn" id="conn">PLC: <b>—</b></span>
+  <span class="badge" id="state">—</span>
+</header>
+
+<main>
+  <div class="stack">
+    <div class="kpis">
+      <div class="kpi acc"><div class="l">Accepted</div><div class="v" id="acc">0</div></div>
+      <div class="kpi rej"><div class="l">Rejected</div><div class="v" id="rej">0</div></div>
+      <div class="kpi"><div class="l">Total produced</div><div class="v" id="tot">0</div></div>
+      <div class="kpi"><div class="l">Unknown size</div><div class="v" id="unk">0</div></div>
+    </div>
+
+    <div class="panel">
+      <h2>Process</h2>
+      <svg viewBox="0 0 900 250" width="100%" role="img" aria-label="Process line diagram">
+        <rect x="10" y="95" width="60" height="50" rx="4" fill="#26303a" stroke="#3b4652"/>
+        <text x="40" y="125" text-anchor="middle">EMIT</text>
+        <circle id="emit" cx="40" cy="80" r="6" class="sens"/>
+        <rect id="c1" x="75" y="108" width="140" height="24" rx="3" class="belt"/>
+        <text x="145" y="160" text-anchor="middle" class="lbl">C1 Infeed</text>
+        <rect id="sc" x="220" y="104" width="110" height="32" rx="3" class="belt"/>
+        <text x="275" y="160" text-anchor="middle" class="lbl">Conveyor Scale</text>
+        <text x="275" y="95" text-anchor="middle" id="live">0.00 V</text>
+        <rect id="c2" x="335" y="108" width="300" height="24" rx="3" class="belt"/>
+        <text x="485" y="160" text-anchor="middle" class="lbl">C2 Sort</text>
+        <rect id="sorter" x="640" y="100" width="60" height="40" rx="4" class="belt"/>
+        <text x="690" y="160" class="lbl">Sorter</text>
+        <text x="670" y="30" text-anchor="middle" class="lbl">sorter command:</text>
+        <text x="670" y="46" text-anchor="middle" id="sorterTxt">straight</text>
+        <rect id="c4" x="705" y="108" width="150" height="24" rx="3" class="belt"/>
+        <text x="780" y="160" text-anchor="middle" class="lbl">C4 Accept</text>
+        <rect id="c3" x="658" y="145" width="24" height="90" rx="3" class="belt"/>
+        <text x="700" y="225" class="lbl">C3 Reject</text>
+        <circle id="s1" cx="200" cy="95" r="7" class="sens"/><text x="200" y="80" text-anchor="middle" class="lbl">S1</text>
+        <circle id="s3" cx="620" cy="95" r="7" class="sens"/><text x="620" y="80" text-anchor="middle" class="lbl">S3</text>
+        <circle id="s5" cx="830" cy="95" r="7" class="sens"/><text x="830" y="80" text-anchor="middle" class="lbl">S5</text>
+        <circle id="s4" cx="645" cy="215" r="7" class="sens"/><text x="628" y="219" text-anchor="end" class="lbl">S4</text>
+        <text x="880" y="125" class="lbl" text-anchor="end">→ accepted</text>
+      </svg>
+      <div class="note">Blue = belt running · amber = sensor detecting. Live values from the PLC over Modbus TCP.</div>
+    </div>
+
+    <div class="panel">
+      <h2>Quality inspection</h2>
+      <dl>
+        <dt>Current product</dt><dd id="cur">—</dd>
+        <dt>Last classification</dt><dd id="size">—</dd>
+        <dt>Last stationary weight</dt><dd id="lw">—</dd>
+        <dt>Sample spread (max − min)</dt><dd id="lr">—</dd>
+        <dt>Live scale reading</dt><dd id="lw2">—</dd>
+        <dt>Operating mode</dt><dd id="mode">—</dd>
+      </dl>
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="panel">
+      <h2>Operator controls</h2>
+      <div class="btns">
+        <button class="b-start" data-cmd="start">START</button>
+        <button class="b-stop" data-cmd="stop">STOP</button>
+        <button class="b-reset" data-cmd="reset">RESET</button>
+      </div>
+      <div class="note" id="cmdmsg">Stop finishes the current product. Reset clears a fault or E-stop and purges the line.
+        The Emergency Stop is on the Factory I/O panel (simulation, not a certified safety function).</div>
+    </div>
+
+    <div class="panel">
+      <h2>Alarms</h2>
+      <div class="row">
+        <div class="tower"><div class="lamp r" id="lr_"></div><div class="lamp y" id="ly_"></div><div class="lamp g" id="lg_"></div></div>
+        <div style="flex:1">
+          <div class="fault" id="faultBox"><div class="code" id="fcode">Fault 0</div><div class="txt" id="ftxt">No fault</div></div>
+          <div class="alarms">
+            <span class="chip" id="cEstop">E-STOP</span>
+            <span class="chip" id="cSiren">SIREN</span>
+            <span class="chip" id="cRun">RUNNING</span>
+            <span class="chip" id="cStopReq">STOP REQUESTED</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Actuators</h2>
+      <dl id="acts"></dl>
+    </div>
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const STATE_COLORS = {FAULT: "#e5484d", "EMERGENCY STOP": "#e5484d", IDLE: "#f2b632", PURGE: "#f2b632"};
+function on(id, v, cls = "on") { $(id).classList.toggle(cls, !!v); }
+function chip(id, v, kind) { const e = $(id); e.className = "chip" + (v ? " on-" + kind : ""); }
+
+async function poll() {
+  try {
+    const s = await (await fetch("/api/status")).json();
+    const conn = $("conn");
+    if (!s.connected) {
+      conn.className = "conn down"; conn.innerHTML = "PLC: <b>not reachable</b>";
+      $("state").textContent = "OFFLINE"; $("state").style.background = "#3a434d";
+      document.querySelectorAll("button").forEach(b => b.disabled = true);
+      return;
+    }
+    document.querySelectorAll("button").forEach(b => b.disabled = false);
+    conn.className = "conn"; conn.innerHTML = "PLC: <b>connected</b>";
+    $("state").textContent = s.state;
+    $("state").style.background = STATE_COLORS[s.state] || "#1f8f55";
+    $("acc").textContent = s.accepted; $("rej").textContent = s.rejected;
+    $("tot").textContent = s.total; $("unk").textContent = s.unknown;
+    $("cur").textContent = s.currentPart; $("size").textContent = s.lastSize;
+    $("lw").textContent = s.lastWeight.toFixed(2) + " V";
+    $("lr").textContent = s.lastRange.toFixed(2) + " V";
+    $("lw2").textContent = s.liveWeight.toFixed(2) + " V";
+    $("live").textContent = s.liveWeight.toFixed(2) + " V";
+    $("mode").textContent = s.mode;
+    $("fcode").textContent = "Fault " + s.fault; $("ftxt").textContent = s.faultText;
+    on("faultBox", s.fault !== 0);
+    const o = s.outputs;
+    on("c1", o["C1 Infeed"], "on"); on("sc", o["Scale Conveyor"]); on("c2", o["C2 Sort"]);
+    on("c3", o["C3 Reject"]); on("c4", o["C4 Accept"]); on("sorter", o["Sorter (+)"]);
+    $("sorterTxt").textContent = o["Sorter (+)"] && o["Sorter Right"] ? "→ right (reject)" :
+                                 o["Sorter (+)"] ? "(+) straight" : "straight (centred)";
+    on("emit", o["Emitter Emit"]);
+    on("s1", s.sensors["S1 Entry"]); on("s3", s.sensors["S3 At Sorter"]);
+    on("s4", s.sensors["S4 Reject Exit"]); on("s5", s.sensors["S5 Accept Exit"]);
+    on("lr_", o["Stack Red"]); on("ly_", o["Stack Yellow"]); on("lg_", o["Stack Green"]);
+    chip("cEstop", s.estopPressed || s.estopState, "bad"); chip("cSiren", o["Siren"], "bad");
+    chip("cRun", s.running, "ok"); chip("cStopReq", s.stopRequested, "warn");
+    $("acts").innerHTML = Object.entries(o).map(([k, v]) =>
+      `<dt>${k}</dt><dd style="color:${v ? "var(--ok)" : "var(--muted)"}">${v ? "ON" : "off"}</dd>`).join("");
+  } catch (e) {
+    $("conn").className = "conn down"; $("conn").innerHTML = "HMI server: <b>not reachable</b>";
+  }
+}
+document.querySelectorAll("button").forEach(b => b.onclick = async () => {
+  b.disabled = true;
+  const r = await fetch("/api/cmd/" + b.dataset.cmd, {method: "POST"});
+  $("cmdmsg").textContent = r.ok ? `${b.dataset.cmd.toUpperCase()} sent to PLC.` : "Command failed.";
+  b.disabled = false;
+});
+setInterval(poll, 300); poll();
+</script>
+</body>
+</html>

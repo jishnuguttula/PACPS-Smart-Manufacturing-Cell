@@ -1,0 +1,46 @@
+{attribute 'qualified_only'}
+NAMESPACE GVL_PAR
+VAR_GLOBAL
+    (* ---- Timing (pacps_cell_v7/config.json timing_s) ---- *)
+    tEmitDelay : TIME := T#1S;          (* Part/Base written, then Emit: Factory I/O must see Part first *)
+    tEmitEnd : TIME := T#2S;            (* tEmitDelay + 1 s Emit pulse (C1 stopped, so one box only) *)
+    tEmitToS1 : TIME := T#6S;
+    tS1ToOffScale : TIME := T#12S;
+    tScaleToS3 : TIME := T#10S;
+    tS3ToRejectExit : TIME := T#8S;
+    tS3ToAcceptExit : TIME := T#8S;
+    tSorterReturn : TIME := T#1S;
+    tPurge : TIME := T#20S;             (* longest path C1 -> remover is ~9 m at ~0.5 m/s *)
+    tExitRunon : TIME := T#3S;
+    tNotRemoved : TIME := T#9S;         (* sorter_return + exit_runon + 5 s *)
+
+    (* ---- Stationary weighing (units: Scale Weight register = volts x 100) ---- *)
+    wPresence : WORD := 100;            (* load detection only (> 1.00 V); empty scale reads ~0 *)
+    tCenter : TIME := T#1500MS;         (* belts keep running after load detection to centre the box *)
+    tSettle : TIME := T#500MS;          (* all belts stopped before sampling *)
+    tSampleInterval : TIME := T#100MS;
+    wSamplesRequired : WORD := 5;
+    wStableTol : WORD := 5;             (* max - min of one sample set, 0.05 V *)
+    tStableTimeout : TIME := T#3S;      (* no stable valid set within this time -> fault 11 *)
+    tScaleClear : TIME := T#5S;         (* box must have left the platform this long into TO_SORTER *)
+
+    (* ---- Size bands (same units), calibrated 2026-11-30 in Factory I/O from 6 stationary
+       measurements per size (report Appendix D): small 3.99-4.00 V, medium 4.99-5.00 V,
+       large 7.49 V. Bands = measured range widened by 0.25 x gap to the neighbour; readings in
+       the dead zones between bands are 'unknown' and rejected. *)
+    wSmallLo : WORD := 375;   wSmallHi : WORD := 424;
+    wMediumLo : WORD := 475;  wMediumHi : WORD := 562;
+    wLargeLo : WORD := 687;   wLargeHi : WORD := 811;
+
+    (* ---- Sorting ---- *)
+    xAcceptSmall : BOOL := FALSE;
+    xAcceptMedium : BOOL := TRUE;       (* accept_sizes = [medium] *)
+    xAcceptLarge : BOOL := FALSE;
+    xStraightUsesPlus : BOOL := FALSE;  (* sorter.straight_uses_plus *)
+
+    (* ---- Emitter part codes (part_codes; Factory I/O Part bitmask 1/2/4) ---- *)
+    wPartSmall : WORD := 1;
+    wPartMedium : WORD := 2;
+    wPartLarge : WORD := 4;
+END_VAR
+END_NAMESPACE

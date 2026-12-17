@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<!-- Source of docs/diagrams/signal_path.png and signal_chain.png (rendered with headless Edge, see
+     docs/build/render_diagrams.ps1). -->
+<html><head><meta charset="utf-8"><style>
+body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#fff;color:#1b2631}
+.page{width:1600px;padding:28px 30px;box-sizing:border-box}
+h2{margin:0 0 18px;font-size:26px;color:#0d2b45}
+.row{display:flex;align-items:stretch;gap:0}
+.col{border:2px solid #90a4ae;border-radius:12px;padding:14px;box-sizing:border-box;background:#f7f9fb}
+.col h3{margin:0 0 8px;font-size:19px;color:#0d2b45}
+.small{font-size:14px;color:#455a64;margin-bottom:8px}
+.box{border-radius:8px;padding:8px 10px;margin:7px 0;font-size:15px;line-height:1.35}
+.in{background:#e3f2fd;border:1.5px solid #1e88e5}
+.out{background:#fff3e0;border:1.5px solid #fb8c00}
+.cfg{background:#ede7f6;border:1.5px solid #7e57c2}
+.prog{background:#e8f5e9;border:1.5px solid #43a047}
+.arrow{width:70px;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:13px;color:#37474f;text-align:center}
+.arrow .a{font-size:30px;line-height:30px;color:#546e7a}
+code{font-family:Consolas,monospace;font-size:14px}
+.legend{margin-top:14px;font-size:14px;color:#37474f}
+.legend span{display:inline-block;width:16px;height:12px;border-radius:3px;margin:0 6px 0 16px;vertical-align:middle}
+.chain{display:flex;align-items:center;flex-wrap:nowrap;margin:10px 0 22px}
+.step{border-radius:8px;padding:8px 9px;font-size:14px;line-height:1.3;width:168px;box-sizing:border-box;min-height:112px}
+.step b{display:block;font-size:13px;color:#0d2b45;margin-bottom:3px}
+.ar{font-size:24px;color:#546e7a;padding:0 3px}
+</style></head><body>
+
+<div class="page" id="path">
+<h2>Signal path: Factory I/O ⇄ Modbus TCP ⇄ CODESYS soft PLC ⇄ web HMI</h2>
+<div class="row">
+  <div class="col" style="width:300px">
+    <h3>Factory I/O (plant)</h3>
+    <div class="small">3-D simulation; every part has <b>tags</b>. Driver = <b>Modbus TCP/IP Client</b></div>
+    <div class="box in"><b>Sensor tags</b> (Bool): Start, Stop, Reset, Emergency Stop, S1, S3, S4, S5</div>
+    <div class="box in"><b>Analogue sensor</b> (Float 0–10 V): Scale Weight → × Scale 100</div>
+    <div class="box out"><b>Actuator tags</b> (Bool): conveyors C1…C4, scale belt, sorter (+)/Left/Right, Emit, lights, siren</div>
+    <div class="box out"><b>Integer actuators</b> (Int): Emitter Part, Emitter Base, 3 displays</div>
+  </div>
+  <div class="arrow"><div class="a">⇄</div>TCP<br>127.0.0.1<br>port 502<br>slave ID 1</div>
+  <div class="col" style="width:330px">
+    <h3>Modbus server tables</h3>
+    <div class="small">inside CODESYS Control Win (<code>ModbusTCP_Server_Device</code>)</div>
+    <div class="box in"><b>Coils 0–15</b> (bits)<br>0–7 written by Factory I/O<br>8–10 written by the HMI</div>
+    <div class="box in"><b>Holding registers 0–7</b> (16-bit)<br>HR 0 = Scale Weight × 100</div>
+    <div class="box out"><b>Discrete inputs 0–31</b> (bits)<br>0–14 read by Factory I/O / HMI</div>
+    <div class="box out"><b>Input registers 0–15</b> (16-bit)<br>0–4 Factory I/O, 5–15 HMI</div>
+  </div>
+  <div class="arrow"><div class="a">⇄</div>I/O mapping<br>every task<br>cycle</div>
+  <div class="col" style="width:300px">
+    <h3>GVL_IO raw arrays</h3>
+    <div class="small">PLC memory, one array per table</div>
+    <div class="box in"><code>abyMbCoils[0..1]</code> BYTE<br>coil n = <code>[n/8].(n mod 8)</code></div>
+    <div class="box in"><code>awMbHoldReg[0..7]</code> WORD</div>
+    <div class="box out"><code>abyMbDI[0..3]</code> BYTE<br>DI n = <code>[n/8].(n mod 8)</code></div>
+    <div class="box out"><code>awMbInReg[0..15]</code> WORD</div>
+  </div>
+  <div class="arrow"><div class="a">⇄</div>PLC_PRG<br>sections<br>1 and 9</div>
+  <div class="col" style="width:330px">
+    <h3>Ladder program PLC_PRG</h3>
+    <div class="small">runs every 20 ms (DefaultTask), 246 networks</div>
+    <div class="box in"><b>Sect. 1</b> raw bits → named inputs<br><code>GVL_IO.xStart</code>, <code>xS1Entry</code>, <code>wScaleWeight</code> …</div>
+    <div class="box prog"><b>Sect. 2–7</b> edges, timers, weighing, transitions, step bits <code>X_…</code>, counters, fault code</div>
+    <div class="box out"><b>Sect. 8</b> step bits → named outputs <code>GVL_IO.xC1Infeed</code> …</div>
+    <div class="box out"><b>Sect. 9</b> named outputs → <code>abyMbDI</code>, <code>awMbInReg</code></div>
+  </div>
+</div>
+<div class="row" style="margin-top:22px;gap:0">
+  <div class="col" style="width:640px">
+    <h3>Web HMI</h3>
+    <div class="box cfg">Browser page <code>http://127.0.0.1:8080</code> — polls <code>GET /api/status</code> every 300 ms; buttons send <code>POST /api/cmd/start|stop|reset</code></div>
+    <div class="box cfg"><code>hmi/pacps_hmi.py</code> = HTTP server + second <b>Modbus TCP client</b>: reads IR 0–15 (FC 4), DI 0–14 (FC 2), coils 0–7 (FC 1), HR 0 (FC 3); writes coil 8/9/10 (FC 5) ON, 0.5 s later OFF</div>
+  </div>
+  <div class="arrow"><div class="a">⇄</div>TCP<br>port 502</div>
+  <div class="col" style="width:330px;background:#fff">
+    <h3>CODESYS Control Win</h3>
+    <div class="small">the soft PLC (Windows service). It hosts the Modbus server above, so it has <b>two clients at the same time</b>: Factory I/O uses coils 0–7, the HMI coils 8–10 – they never overwrite each other</div>
+  </div>
+  <div class="arrow"><div class="a">⇄</div>Gateway<br>port 1217</div>
+  <div class="col" style="width:420px">
+    <h3>CODESYS 4 (programming tool)</h3>
+    <div class="box cfg">Edit, build, <b>download</b> the program to CODESYS Control Win and <b>monitor</b> live values. Not needed while the cell runs: the downloaded boot application keeps running.</div>
+  </div>
+</div>
+<div class="legend">Colours:<span style="background:#e3f2fd;border:1px solid #1e88e5"></span>plant → PLC (inputs)<span style="background:#fff3e0;border:1px solid #fb8c00"></span>PLC → plant (outputs)<span style="background:#e8f5e9;border:1px solid #43a047"></span>control logic<span style="background:#ede7f6;border:1px solid #7e57c2"></span>tools / HMI</div>
+</div>
+
+<div class="page" id="chain">
+<h2>One signal, pin to pin: box reaches sensor S1 → scale belt starts → weight comes back</h2>
+<div class="chain">
+  <div class="step in"><b>1 Factory I/O</b>box breaks the light beam of sensor <i>S1 Entry</i>; tag S1 Entry = TRUE</div><div class="ar">→</div>
+  <div class="step in"><b>2 Driver</b>Modbus client writes <b>coil 4 = 1</b> to 127.0.0.1:502</div><div class="ar">→</div>
+  <div class="step in"><b>3 I/O mapping</b>coil 4 → <code>abyMbCoils[0].4</code> = TRUE (start of next 20 ms cycle)</div><div class="ar">→</div>
+  <div class="step in"><b>4 Network 6</b>contact <code>abyMbCoils[0].4</code> → coil <code>GVL_IO.xS1Entry</code></div><div class="ar">→</div>
+  <div class="step prog"><b>5 Network 65</b><code>X_TO_S1</code> AND <code>xS1Entry</code> → <code>T_AtS1</code></div><div class="ar">→</div>
+  <div class="step prog"><b>6 Network 155</b><code>T_AtS1</code>: Set <code>X_WEIGH</code>, Reset <code>X_TO_S1</code></div><div class="ar">→</div>
+  <div class="step out" style="width:150px"><b>7 Networks 187/188</b><code>X_WEIGH</code> → <code>xC1Infeed</code> stays ON, <code>xScaleConveyor</code> switches ON</div>
+</div>
+<div class="chain">
+  <div class="step out"><b>8 Networks 208/209</b><code>xC1Infeed</code> → <code>abyMbDI[0].0</code>; <code>xScaleConveyor</code> → <code>abyMbDI[0].1</code></div><div class="ar">→</div>
+  <div class="step out"><b>9 I/O mapping</b>raw bits → <b>discrete inputs 0 and 1</b> of the Modbus server (end of the cycle)</div><div class="ar">→</div>
+  <div class="step out"><b>10 Driver</b>Factory I/O reads discrete inputs (FC 2): DI 0 = 1, DI 1 = 1</div><div class="ar">→</div>
+  <div class="step out"><b>11 Factory I/O</b>tags <i>C1 Infeed</i>, <i>Scale Conveyor</i> = TRUE → belts carry the box onto the scale</div><div class="ar">→</div>
+  <div class="step in"><b>12 Factory I/O</b>scale feels the box: <i>Scale Weight</i> 4.99 V × 100 → <b>holding register 0 = 499</b></div><div class="ar">→</div>
+  <div class="step in"><b>13 Networks 10 / 34</b><code>awMbHoldReg[0]</code> → <code>wScaleWeight</code> = 499 &gt; 100 → <code>xAbovePresence</code></div><div class="ar">→</div>
+  <div class="step prog" style="width:150px"><b>14 Networks 66 / 156</b><code>T_LoadDetected</code> → step CENTER, then SETTLE, SAMPLE …</div>
+</div>
+<div class="legend">Network numbers refer to PLC_PRG in CODESYS (shown at the left of every network). Steps 3 and 9 happen once per 20 ms PLC cycle.</div>
+</div>
+</body></html>
