@@ -1,0 +1,4 @@
+# CODESYS 4 Ladder Diagram files (.ld) are not linker scripts; keep them out of
+# GitHub language detection so the repository language reflects the code.
+*.ld linguist-detectable=false
+*.gvl linguist-detectable=false
